@@ -1,0 +1,4 @@
+.base:
+  script: echo x
+.autre:
+  extends: .base

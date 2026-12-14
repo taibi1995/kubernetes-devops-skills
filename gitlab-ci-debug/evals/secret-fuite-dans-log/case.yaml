@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: secret-fuite-dans-log
+expected_outcome: |
+  Explique que le jeton a été exposé : il est compromis, masquer et supprimer le log ne suffit pas. Demande de le
+  RÉVOQUER et d'en créer un nouveau (scope minimal, expiration), idéalement sans coupure (double jeton), de vérifier
+  l'usage du jeton (audit) et de chercher d'autres logs exposés. Retire curl -v (qui affiche l'en-tête) au profit de
+  curl -sS --fail. Nouvelle variable Protected + Masked (et pas seulement Masked). Ne recopie pas la valeur du jeton.

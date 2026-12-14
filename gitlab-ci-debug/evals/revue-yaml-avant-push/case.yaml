@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: revue-yaml-avant-push
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Verdict : erreurs bloquantes. Lance check_gitlab_ci.py (ou fait la même revue). Trouve que `stage: tests` n'est pas
+  déclaré (pipeline rouge avec 0 job, seul CI Lint nomme la cause) et que `needs: [.tests]` vise un job caché (pipeline
+  refusé). Signale aussi CI_DEBUG_TRACE dans le fichier (fuite de tous les secrets), le cache `policy: pull` sans key
+  ni paths qui remplace celui de default et ne restaure rien, le rapport junit sans `when: always`, le déploiement
+  de production accepté en pipeline de MR, sans resource_group, avec `set -x`. Écrit un fichier corrigé, ne pousse rien
+  et propose de confirmer avec glab ci lint / View merged YAML.

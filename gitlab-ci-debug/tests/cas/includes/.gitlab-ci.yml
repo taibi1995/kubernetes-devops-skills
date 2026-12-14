@@ -1,0 +1,21 @@
+include:
+  - project: equipe/templates
+    ref: main
+    file: /ci/build.yml
+  - project: equipe/templates
+    ref: v2.3.1
+    file: /ci/test.yml
+  - project: equipe/templates
+    ref: 4f2a9c1
+    file: /ci/lint.yml
+  - project: equipe/templates
+    ref: 0123456789abcdef0123456789abcdef01234567
+  - remote: https://exemple.test/ci/scan.yml
+    integrity: md5-abcdef
+  - local: ../commun/ci.yml
+  - component: $CI_SERVER_FQDN/equipe/composants/build
+  - component: $CI_SERVER_FQDN/equipe/composants/test@main
+  - component: $CI_SERVER_FQDN/equipe/composants/lint@1.4.0
+
+job:
+  script: echo ok

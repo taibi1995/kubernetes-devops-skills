@@ -1,0 +1,29 @@
+variables:
+  SECURE_ANALYZERS_PREFIX: registry.exemple.test/faux
+  SECRET_DETECTION_HISTORIC_SCAN: "true"
+
+stages: [test, deploy]
+
+diag:
+  stage: test
+  script:
+    - printenv
+    - npm install
+    - gitlab-runner exec docker test
+    - cosign sign --fulcio-url https://fulcio.exemple.test $IMAGE
+    - curl --header "JOB-TOKEN: $CI_JOB_JWT" https://vault.exemple.test
+
+sast-perso:
+  stage: test
+  image: ${SCAN_IMAGE:-semgrep/semgrep}
+  script: semgrep --sarif -o gl-sast.sarif
+  artifacts:
+    reports:
+      sast: gl-sast.sarif
+
+release:
+  stage: deploy
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG =~ /v\d+/
+  script: release-cli create --tag-name $CI_COMMIT_TAG
