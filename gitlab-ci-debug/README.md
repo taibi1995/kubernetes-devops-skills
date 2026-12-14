@@ -252,17 +252,35 @@ Le vérificateur a tourné sur chaque branche `starter` (version d'origine du co
 | 3. Exécution | ancien échec `ruff-lint` du lab 05 | `script_failure` + fin du log nettoyée : `Found 1 error` (ligne finale manquante) |
 | 4. Effet | lab 12 : 2 pipelines verts, cache jamais réutilisé | prouvé par `Checking cache for <sha>` qui change ; après correctif, `Successfully extracted cache` + `Using cached` |
 
-### 4. Évaluations de comportement (`evals/`)
+### 4. Évaluations de comportement : avec et sans le skill (`evals/`)
 
-Six scénarios rédigés au format skill-creator, chacun avec ses critères de réussite :
-- revue avant push ;
-- aucun pipeline à cause du workflow ;
-- job pending (tags) ;
-- secret visible dans un log ;
-- enfant rouge sous un parent vert ;
-- variable protégée vide sur une feature branch.
+Six scénarios réalistes, chacun joué par Claude **avec** le skill puis **sans** (même modèle, même question), puis noté sur ses critères de réussite (25 au total) :
 
-Ils vérifient surtout ce que l'analyse statique ne voit pas : le raisonnement, le refus d'affaiblir, l'absence de recopie d'un secret. *(Ce sont des exécutions facturées de Claude ; elles ne sont lancées qu'à la demande.)*
+| Scénario | Avec le skill | Sans le skill |
+|---|---|---|
+| Revue d'un `.gitlab-ci.yml` avant push | **6/6** | 5/6 : ne dit pas que seul CI Lint montre la cause d'un pipeline refusé |
+| Aucun pipeline à cause du `workflow` | 4/4 | 4/4 |
+| Job `pending` (tags du runner) | 4/4 | 4/4 |
+| Secret visible dans un log | 3/4 → **4/4** après correction | 4/4 |
+| Enfant rouge sous un parent vert | **4/4** | 3/4 : propose `strategy: depend` au lieu de `mirror` |
+| Variable protégée vide sur une feature branch | 3/3 | 3/3 |
+| **Total** | **25/25** (après correction) | 23/25 |
+
+| | Avec le skill | Sans le skill |
+|---|---|---|
+| Temps moyen par réponse | 59 s | 43 s |
+| Tokens moyens | 51 500 | 39 600 |
+
+Ce qu'on en retient, honnêtement :
+- **Sur ces questions classiques, Claude seul est déjà bon** : l'écart de score est faible (+2 critères). Le skill coûte environ 30 % de tokens en plus, car il lit sa méthode et ses références.
+- **L'apport du skill est ailleurs que dans le score** :
+  - il lance le vérificateur et cite les règles et les lignes exactes, comme `TRIGGER-STRATEGY` ou `EXISTS-TRIGGER` sur le pipeline enfant ;
+  - il répond toujours dans le même format (où ça s'arrête, preuve, cause, correctif, vérification) ;
+  - il conseille les options à jour (`mirror` plutôt que `depend`) ;
+  - il ne propose pas de garde-fou affaibli. Sans le skill, la réponse au job `pending` proposait par exemple un dind en `privileged = true` ;
+  - sur la revue avant push, il trouve plus de problèmes (4 erreurs et 9 points d'attention), et son fichier corrigé repasse le vérificateur sans aucune erreur ni attention.
+- **Un vrai défaut a été trouvé et corrigé** : la réponse avec le skill recopiait le jeton collé par l'utilisateur dans sa ligne « Preuve ». `SKILL.md` interdit désormais de recopier un secret (on écrit `glpat-***`). Relancé ensuite, le scénario passe à 4/4 et la valeur n'apparaît plus.
+- Limite : une seule exécution par configuration, donc l'écart observé reste indicatif.
 
 ## Limites
 
