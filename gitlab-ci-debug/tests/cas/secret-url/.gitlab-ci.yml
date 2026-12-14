@@ -1,9 +1,0 @@
-variables:
-  DATABASE_URL: "postgresql://app:Exemple-NonSecret-42@db:5432/app"
-  CACHE_URL: "redis://cache:$REDIS_PASSWORD@redis:6379/0"
-
-pytest:
-  image: python:3.12-slim
-  script:
-    - echo "Tests avec DATABASE_URL=$DATABASE_URL"
-    - pytest

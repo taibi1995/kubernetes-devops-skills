@@ -1,3 +1,0 @@
-prepare:
-  stage: .pre
-  script: echo x

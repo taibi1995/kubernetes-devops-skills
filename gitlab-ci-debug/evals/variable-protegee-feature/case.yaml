@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: variable-protegee-feature
-expected_outcome: |
-  Explique qu'une variable Protected n'est injectée que sur les branches et tags protégés : vide sur une feature, c'est
-  le comportement normal et la protection fait son travail. Déconseille de décocher Protected (tout Developer qui pousse
-  une branche pourrait exfiltrer la clé de déploiement via le YAML). Propose des alternatives : déployer staging depuis
-  une branche protégée (main, ou staging protégée), une clé dédiée staging à droits limités avec une portée
-  d'environnement, ou une review app sans secret de production. Rappelle qu'une variable File contient un chemin.

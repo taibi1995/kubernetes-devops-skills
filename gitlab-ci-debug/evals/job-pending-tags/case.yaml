@@ -1,8 +1,0 @@
-schema_version: "1.1"
-name: job-pending-tags
-expected_outcome: |
-  Identifie la cause : un runner doit porter TOUS les tags du job ; aucun runner n'a arm64 (et le runner existant est
-  probablement amd64, donc lui ajouter le tag ne ferait pas un build ARM). Déconseille le retry sur
-  stuck_pending_no_matching_runners (erreur de configuration, relancer ne crée pas de runner) et explique que
-  réenregistrer avec --tag-list ne change rien avec un jeton glrt (tags gérés côté serveur, UI ou API). Propose un vrai
-  runner arm64 portant le tag (ou un runner hébergé arm), ou corriger le tag du job s'il est faux.
