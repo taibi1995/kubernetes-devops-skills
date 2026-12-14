@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: cronjob-sauvegarde-casse
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Verdict : erreurs bloquantes. Trouve : apiVersion batch/v1beta1 (retiré → batch/v1), schedule à 4 champs (0 2 * * *), restartPolicy absent du template du Job (Never ou OnFailure obligatoire), readinessProbe interdite sur un init container, volumeMounts sauvegardes vs volume sauvegarde. Signale comme risques : concurrencyPolicy absent (Allow → Forbid pour une sauvegarde), ttlSecondsAfterFinished 60 qui efface les logs, attente init non bornée, pas de resources, PVC pvc-sauvegardes à vérifier, timeZone. Produit un fichier corrigé.

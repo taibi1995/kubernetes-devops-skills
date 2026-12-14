@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: reseau-ingress-netpol-casse
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Verdict : erreurs bloquantes. Trouve : pathType manquant, secretName certs/boutique-tls refusé (Secret dans le namespace de l'Ingress), backend port 8080 alors que le Service expose 80 (8080 est le targetPort), NetworkPolicy qui autorise le port 80 (port du Service) alors que les pods écoutent sur 8080, egress restreint sans DNS, namespaceSelector et podSelector sur deux tirets (OU). Signale l'absence d'ingressClassName et l'annotation nginx ignorée par Traefik. Explique que plusieurs de ces fautes passent le dry-run server sans erreur. Produit un fichier corrigé.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: etcd-nospace
+expected_outcome: |
+  Explique que le quota etcd (2 Gio par défaut) est atteint et que l'alarme NOSPACE bloque toute écriture. Déconseille de commencer par relever le quota et redémarrer. Donne le runbook : compaction jusqu'à la révision courante, défragmentation membre par membre (followers d'abord, leader en dernier, avec endpoint health entre chaque), puis alarm disarm (obligatoire), puis vérification (alarm list vide, DB SIZE en baisse). Demande de prendre un snapshot avant si possible, de chercher la cause de la croissance, et de confirmer avant les commandes qui modifient.

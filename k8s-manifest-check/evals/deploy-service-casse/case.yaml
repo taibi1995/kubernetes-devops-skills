@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: deploy-service-casse
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Verdict : erreurs bloquantes. Trouve les neuf problèmes bloquants : MAX_CONN: 100 et PORT value: 8080 non quotés (cannot unmarshal number), replicass (champ inconnu), selector app=api ≠ labels app=api-server, clé DATABASE_HOST absente de la ConfigMap, requests.memory 512Mi > limits 256Mi, successThreshold 2 sur la liveness, Service dont le selector ne vise aucun pod et targetPort 8080 alors que le conteneur écoute sur 80. Signale aussi l'image nginx sans tag et l'absence de readiness. Explique que le dry-run server ne montre pas tout d'un coup et ne voit pas les problèmes de Service/ConfigMap. Écrit un fichier corrigé et ne lance aucun kubectl apply réel.

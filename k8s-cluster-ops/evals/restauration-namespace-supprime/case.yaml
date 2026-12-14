@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: restauration-namespace-supprime
+expected_outcome: |
+  Avertit que restaurer etcd ramène tout le cluster à 18h (tout ce qui a été écrit depuis est perdu) et propose d'envisager Git/Velero si disponible. Procédure : sauvegarde fraîche d'abord ; vérifier le snapshot avec etcdutl (pas etcdctl) ; sortir les 4 manifestes statiques (sudo sh -c pour le joker) ; attendre avec crictl que etcd et apiserver aient disparu ; etcdutl snapshot restore dans un dossier neuf avec --name, --initial-cluster et --initial-advertise-peer-urls lus dans etcd.yaml ; modifier le hostPath (pas --data-dir) ; remettre les manifestes et redémarrer le kubelet ; vérifier readyz, nodes, et l'UID d'origine du namespace ; mettre à jour dataDir dans kubeadm-config ; garder l'ancien dossier.

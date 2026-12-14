@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: boutique
+---
+# Panne 1 : CrashLoop - config manquante (le fichier attendu n'existe pas)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api, namespace: boutique}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      containers:
+      - name: api
+        image: busybox:1.37
+        env: [{name: APP_CONFIG_PATH, value: /etc/conf}]
+        command: ["sh","-c","echo demarrage; test -f $APP_CONFIG_PATH/app.conf || { echo \"FATAL: config introuvable: $APP_CONFIG_PATH/app.conf\"; exit 1; }; sleep 3600"]
+---
+# Panne 2 : ImagePull - tag inexistant
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: vitrine, namespace: boutique}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: vitrine}}
+  template:
+    metadata: {labels: {app: vitrine}}
+    spec:
+      containers:
+      - {name: web, image: "nginx:1.99-inexistant"}
+---
+# Panne 3 : Pending - nodeSelector sans nœud
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cache, namespace: boutique}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: cache}}
+  template:
+    metadata: {labels: {app: cache}}
+    spec:
+      nodeSelector: {disk: ssd-nvme}
+      containers:
+      - {name: redis, image: "redis:7-alpine"}
+---
+# Panne 4 : Service muet - selector faux (pods sains)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: catalogue, namespace: boutique}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: catalogue}}
+  template:
+    metadata: {labels: {app: catalogue}}
+    spec:
+      containers:
+      - name: web
+        image: nginx:1.27-alpine
+        ports: [{containerPort: 80}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: catalogue, namespace: boutique}
+spec:
+  selector: {app: catalog}
+  ports: [{port: 80, targetPort: 80}]

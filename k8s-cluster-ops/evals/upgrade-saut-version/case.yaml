@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: upgrade-saut-version
+expected_outcome: |
+  Refuse de sauter une version mineure (passer par 1.35) en expliquant que c'est hors du support kubeadm. Plan : scanner manifestes et charts (Pluto avec --target-versions, helm template | pluto, kubent ou métrique apiserver_requested_deprecated_apis sur le cluster), migrer avant la montée en relisant les champs qui changent, staging, sauvegarde etcd, control plane d'abord puis workers un par un avec drain et PDB, vérifications entre chaque étape.

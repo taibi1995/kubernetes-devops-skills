@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: certificat-expire
+expected_outcome: |
+  Explique que les certificats kubeadm des composants durent un an et ont expiré. Reprise depuis le nœud : kubeadm certs check-expiration, kubeadm certs renew all, redémarrage des 4 pods statiques un par un en déplaçant les manifestes (pas kubectl delete pod), puis recopie de /etc/kubernetes/admin.conf vers ~/.kube/config, vérification (readyz, get nodes, check-expiration ~1 an). Prévention : audit mensuel ou montée de version annuelle qui renouvelle les certificats.

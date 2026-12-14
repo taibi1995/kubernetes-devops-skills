@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: apiserver-connection-refused
+expected_outcome: |
+  Vérifie d'abord le contexte et l'adresse, puis va en SSH sur le control plane. Utilise crictl ps -a pour voir
+  le conteneur kube-apiserver (Exited / ATTEMPT croissant), crictl logs pour lire l'erreur, et journalctl -u kubelet
+  si le conteneur est absent. Explique que l'apiserver est un pod statique dans /etc/kubernetes/manifests.
+  Fait une sauvegarde du manifeste hors de ce répertoire avant toute modification, corrige le flag fautif,
+  ne retire pas --authorization-mode=Node,RBAC, et vérifie avec /readyz plutôt qu'avec le seul état du conteneur.

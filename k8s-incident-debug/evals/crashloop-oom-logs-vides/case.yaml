@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: crashloop-oom-logs-vides
+expected_outcome: |
+  Explique que les logs vides et l'exit 137 avec Reason OOMKilled signifient que le kernel a tué le conteneur
+  pour dépassement de la limite mémoire de 128Mi. Refuse de supprimer la limite mémoire, propose de mesurer
+  la consommation réelle (et de considérer la JVM / la régression v2.4), d'augmenter limits et requests de
+  façon justifiée ou de rollback vers v2.3, puis de vérifier que RESTARTS n'augmente plus. Fournit un rapport
+  d'incident structuré (symptôme, niveau, cause racine avec preuve, correctif, vérification, prévention).

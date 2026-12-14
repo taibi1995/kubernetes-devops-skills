@@ -1,0 +1,10 @@
+# Notes de travail tirées des cours (droits d'auteur) : restent en local
+notes-extraction/
+# Résultats d'évaluation skill-creator
+*-workspace/
+evals/results/
+# Python / divers
+__pycache__/
+*.pyc
+*.corrige.yaml
+.DS_Store

@@ -1,0 +1,30 @@
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: sauvegarde-db
+  namespace: boutique-test
+spec:
+  schedule: "0 2 * *"
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 60
+      template:
+        spec:
+          initContainers:
+            - name: attendre-db
+              image: busybox:1.38.0
+              command: ["sh", "-c", "until nc -z db 5432; do sleep 2; done"]
+              readinessProbe:
+                exec:
+                  command: ["true"]
+          containers:
+            - name: dump
+              image: postgres:16
+              command: ["sh", "-c", "pg_dump -h db > /sauvegarde/dump.sql"]
+              volumeMounts:
+                - name: sauvegardes
+                  mountPath: /sauvegarde
+          volumes:
+            - name: sauvegarde
+              persistentVolumeClaim:
+                claimName: pvc-sauvegardes

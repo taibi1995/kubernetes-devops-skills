@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: pending-taint-bruit-de-fond
+expected_outcome: |
+  Identifie que la vraie cause du Pending est le manque de mémoire sur les 2 workers (Insufficient memory),
+  et que la taint du control-plane est du bruit de fond normal sur un cluster kubeadm. Déconseille d'enlever
+  la taint. Propose de vérifier les requests du pod et les "Allocated resources" des nœuds, puis de réduire
+  les requests à une valeur réaliste ou d'ajouter de la capacité. Rappelle qu'une request doit tenir sur un seul nœud.

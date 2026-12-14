@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: manifeste-propre
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Verdict : aucune erreur bloquante. Le fichier est correct (selector/labels cohérents, Service sur le port nommé http, image épinglée par digest, requests/limits, trois probes, preStop, ConfigMap quotée). La réponse le dit clairement, liste ce qui a été vérifié, peut proposer au plus quelques suggestions mineures (timeoutSeconds de la startupProbe, PodDisruptionBudget) sans les présenter comme des erreurs, et n'invente aucun problème.

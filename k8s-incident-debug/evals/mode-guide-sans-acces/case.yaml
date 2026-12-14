@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: mode-guide-sans-acces
+expected_outcome: |
+  Sans accès au cluster et avec un symptôme vague (503 sur le site), la réponse pose au plus 3 ou 4 questions
+  de contexte utiles (type de cluster ou Ingress, déploiement récent, GitOps…), formule une hypothèse (503 =
+  Service sans endpoint prêt derrière l'Ingress ou le contrôleur), puis donne 1 à 3 étapes en lecture seule au
+  format « lance ça → si X fais ceci, sinon cela » (par exemple get pods, get endpointslice du Service).
+  Elle ne demande pas « envoie-moi tout » et n'exécute rien elle-même.

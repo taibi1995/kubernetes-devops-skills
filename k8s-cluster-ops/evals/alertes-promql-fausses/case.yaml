@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: alertes-promql-fausses
+expected_outcome: |
+  1) Explique que last_terminated_reason garde la raison du dernier arrêt indéfiniment ; corrige en croisant avec increase(kube_pod_container_status_restarts_total[15m]) > 0 via and on(namespace,pod,container). 2) Explique que container_cpu_usage_seconds_total a un label cpu absent de l'autre métrique, donc aucune correspondance de vecteurs → résultat vide ; corrige avec le ratio des périodes throttled_periods_total / cfs_periods_total filtré container!="". Donne les règles complètes avec for, severity, summary et runbook_url, et rappelle que le throttling n'existe que si une limite CPU est posée.
