@@ -109,7 +109,10 @@ Chaque skill suit le format [skill-creator](https://github.com/anthropics/skills
 
 Une démo en 3 actes, environ 10 min, sur un cluster kind avec une **vraie** panne réseau : voir [`demo/DEMO.md`](demo/DEMO.md).
 
-GitLab CI : une vidéo de 1 min 34 sur gitlab.com. Un pipeline refusé (rouge, 0 job) est diagnostiqué, corrigé, puis revérifié jusqu'au pipeline vert avec son pipeline enfant : [`demo/video/demo-gitlab-ci-debug.mp4`](demo/video/demo-gitlab-ci-debug.mp4).
+GitLab CI, trois vidéos tournées sur un vrai projet gitlab.com :
+- [comment fonctionne le skill](demo/video/gitlab-ci-debug-comment-ca-marche.mp4) (1 min 48) ;
+- [pipeline refusé, rouge avec 0 job](demo/video/demo-gitlab-ci-debug.mp4) (1 min 34) ;
+- [job bloqué en `pending`](demo/video/demo-gitlab-lab11-pending.mp4) (1 min 10).
 
 ## 🧪 S'entraîner sur un cluster local
 

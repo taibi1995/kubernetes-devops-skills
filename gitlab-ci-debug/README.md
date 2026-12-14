@@ -7,7 +7,13 @@
 ![Couverture](https://img.shields.io/badge/couverture_des_règles-135%2F135-3FB950)
 ![Testé sur](https://img.shields.io/badge/testé_sur-gitlab.com-FC6D26)
 
-🎬 **Démo réelle (1 min 34)** : [`demo/video/demo-gitlab-ci-debug.mp4`](../demo/video/demo-gitlab-ci-debug.mp4). On y voit un pipeline refusé sur gitlab.com (rouge, 0 job), le diagnostic du skill, le correctif, puis le pipeline vert avec son pipeline enfant.
+🎬 **Trois vidéos :**
+
+| Vidéo | Durée | Contenu |
+|---|---|---|
+| [Comment ça marche](../demo/video/gitlab-ci-debug-comment-ca-marche.mp4) | 1 min 48 | Ce que contient le skill, quand il se déclenche, la chaîne en 4 étapes, l'arbre de décision, les 3 modes, les 2 scripts, les garde-fous, les preuves |
+| [Démo : pipeline refusé](../demo/video/demo-gitlab-ci-debug.mp4) | 1 min 34 | Lab 18 sur gitlab.com : rouge sans job → diagnostic par CI Lint → correctif → pipeline vert avec pipeline enfant |
+| [Démo : job bloqué](../demo/video/demo-gitlab-lab11-pending.mp4) | 1 min 10 | Lab 11 sur gitlab.com : aucun pipeline (workflow) puis job `pending` (tag de runner) → corrigés dans l'ordre → vert |
 
 ---
 
@@ -239,6 +245,8 @@ Le vérificateur a tourné sur chaque branche `starter` (version d'origine du co
 | Étape de la chaîne | Test réel | Résultat |
 |---|---|---|
 | 1. Création | lab 18 poussé tel quel → pipeline n°3197019688 rouge, 0 job | diagnostic exact (CI Lint), correctif poussé → n°3197035134 vert, 8 jobs + enfant vert |
+| 1. Création | lab 11 poussé tel quel → **aucun pipeline** | prédit hors ligne (`WORKFLOW-TAG-SEUL`), confirmé par l'API, workflow corrigé |
+| 2. Runner | lab 11, workflow corrigé → `ruff-lint` en `pending` « This job is stuck… missing-runner-tag » | prédit hors ligne (`TAGS-RUNNER`), confirmé par `gl_triage.py` ; tag retiré du job → n°3197569883 vert, runner trouvé en 0 s |
 | 1. Création | `glab ci run` sur lab 12 → refusé (`400 … workflow:rules`) | expliqué : la source `api` n'est pas acceptée par `workflow:rules` |
 | 1. Création | ancien pipeline refusé du lab 02 | `gl_triage.py` lint le **commit** du pipeline et nomme `chosen stage tests does not exist` |
 | 3. Exécution | ancien échec `ruff-lint` du lab 05 | `script_failure` + fin du log nettoyée : `Found 1 error` (ligne finale manquante) |
@@ -261,7 +269,6 @@ Ils vérifient surtout ce que l'analyse statique ne voit pas : le raisonnement, 
 - Le vérificateur ne voit ni les variables du projet, ni les runners, ni les droits, ni le contenu des includes distants (project, remote, template, component). Il le dit dans son rapport, et la confirmation se fait avec CI Lint et **View merged YAML**.
 - En mode guidé, le diagnostic repose sur ce que l'utilisateur colle. Ce qui reste une hypothèse est présenté comme tel.
 - Les fonctions dépendent de l'édition de GitLab (Free/CE, Premium, Ultimate) et de sa version. Pour une protection payante, le skill indique l'équivalent CE.
-- L'étape 2 (job `pending`) a été validée hors ligne (`TAGS-RUNNER`) et dans les références, mais pas encore en reproduisant un vrai job bloqué sur gitlab.com.
 
 ## Structure et sources
 
