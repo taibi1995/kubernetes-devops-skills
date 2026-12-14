@@ -104,6 +104,8 @@ Chaque skill suit le format [skill-creator](https://github.com/anthropics/skills
 
 Une démo en 3 actes, environ 10 min, sur un cluster kind avec une **vraie** panne réseau : voir [`demo/DEMO.md`](demo/DEMO.md).
 
+Vidéo explicative (2 min 30) : ce que contiennent les 3 skills, quand ils se déclenchent et comment ils raisonnent : [`demo/video/k8s-skills-comment-ca-marche.mp4`](demo/video/k8s-skills-comment-ca-marche.mp4).
+
 Vidéo de démonstration (diagnostic d'un incident réseau réel) : [`demo/video/demo-k8s-incident-debug.mp4`](demo/video/demo-k8s-incident-debug.mp4).
 
 Présentation des skills Kubernetes et GitLab CI (1 min 10, format LinkedIn) : [linkedin-skills-devops.mp4](https://github.com/taibi1995/gitlab-ci-debug-skill/blob/main/demo/video/linkedin-skills-devops.mp4).

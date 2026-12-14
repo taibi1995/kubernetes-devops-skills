@@ -1,0 +1,38 @@
+
+=== deploy-a-verifier.yaml ===
+[ERREUR   ] L9    Deployment/paiement              SELECTOR-LABELS
+            le selector (app=paiement) ne correspond pas aux labels du template (app=paiements) : `selector does not match template labels`
+            → aligner selector.matchLabels et template.metadata.labels. Si l'objet existe déjà, le selector est IMMUABLE : supprimer puis recréer
+[ERREUR   ] L21   Deployment/paiement[paiement]    TYPE-ENTIER
+            `containerPort: "8080"` est une chaîne, l'API attend un entier (`json: cannot unmarshal string into Go struct field ContainerPort.containerPort of type int32`)
+            → retirer les guillemets : `containerPort: 8080`
+[ERREUR   ] L24   Deployment/paiement[paiement]    TYPE-CHAINE
+            env `value: false` est lu comme un bool, l'API attend une chaîne (`json: cannot unmarshal bool into Go struct field ... of type string`). Le serveur s'arrête sur cette erreur et ne montre pas les suivantes du même objet — et `false` deviendrait `False`
+            → mettre des guillemets : `value: "false"`
+[ERREUR   ] L28   Deployment/paiement[paiement]    CHAMP-INCONNU
+            champ inconnu `containers[].resource` (vouliez-vous `resources` ?) : l'API refusera (`strict decoding error: unknown field "containers[].resource"`). Avec --validate=false il serait supprimé EN SILENCE
+            → corriger le nom (vérifier avec `kubectl explain <type>.containers[]`)
+[ERREUR   ] L37   Service/paiement                 SERVICE-SELECTOR
+            le selector (app=paiement-api) ne correspond à AUCUN pod du lot (Deployment/paiement a app=paiements) : Service sans endpoints, `connection refused` sur la ClusterIP, 503 côté Ingress
+            → aligner le selector du Service sur les labels du template
+[ERREUR   ] L41   Service/paiement                 SERVICE-TARGETPORT
+            targetPort 8000 alors que Deployment/paiement déclare containerPort [8080] : le trafic part vers un port où rien n'écoute (`connection refused`)
+            → targetPort: 8080 (le port du CONTENEUR)
+[ERREUR   ] L43   Ingress/paiement                 API-VERSION
+            `Ingress` se déclare en `networking.k8s.io/v1`, pas `networking.k8s.io/v1beta1` : `no matches for kind "Ingress" in version "networking.k8s.io/v1beta1"` (version retirée ou faute). Migration : en v1 le backend devient `service: {name, port: {number}}` (plus de serviceName/servicePort) et `pathType` devient obligatoire
+            → apiVersion: networking.k8s.io/v1 (puis relire valeurs et cibles : une migration change l'API, pas l'intention ; `kubectl convert` ou Pluto aident)
+[ERREUR   ] L53   Ingress/paiement                 INGRESS-PATHTYPE
+            path `/` sans pathType (`pathType: Required value` en v1)
+            → pathType: Prefix (ou Exact)
+[ATTENTION] L18   Deployment/paiement[paiement]    RESOURCES
+            resources incomplètes (requests, limits, limits.memory) : sans requests le placement est aveugle (QoS BestEffort, évincé en premier) ; sans limits.memory un débordement touche tout le nœud
+            → requests cpu/memory + limits.memory sur CHAQUE conteneur
+[ATTENTION] L25   Deployment/paiement[paiement]    READINESS-ABSENTE
+            liveness sans readiness : le trafic arrive avant que l'application soit prête
+            → ajouter readinessProbe
+[ATTENTION] L49   Ingress/paiement                 INGRESS-CLASSE
+            pas d'ingressClassName : dépend d'une classe par défaut ; sans contrôleur l'Ingress est accepté et n'a AUCUN effet
+            → ingressClassName: <classe> (`kubectl get ingressclass`)
+
+Objets analysés : 3 | ERREUR : 8 | ATTENTION : 3 | INFO : 4
+Rappel : analyse statique seulement. Confirmer avec `kubectl apply --dry-run=server` (champs inconnus, quotas, admissions, objets déjà présents).
