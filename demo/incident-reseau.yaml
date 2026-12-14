@@ -1,0 +1,86 @@
+# Acte 2 : une vraie panne. Une base Postgres (namespace data), une API qui l'utilise (namespace commandes),
+# puis les NetworkPolicies « durcissement sécurité » qui coupent le DNS sans que personne ne le voie.
+apiVersion: v1
+kind: Namespace
+metadata: {name: data}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: commandes}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: postgres-auth, namespace: data}
+stringData: {POSTGRES_PASSWORD: demo-uniquement}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: postgres, namespace: data}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        envFrom: [{secretRef: {name: postgres-auth}}]
+        ports: [{containerPort: 5432}]
+        readinessProbe: {exec: {command: [pg_isready, -U, postgres]}, periodSeconds: 5}
+        resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: data}
+spec:
+  selector: {app: postgres}
+  ports: [{port: 5432, targetPort: 5432}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api-commandes, namespace: commandes}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: api-commandes}}
+  template:
+    metadata: {labels: {app: api-commandes}}
+    spec:
+      containers:
+      - name: api
+        image: postgres:17-alpine          # on n'utilise que le client pg_isready
+        command: ["/bin/sh", "-c"]
+        args:
+        - |
+          echo "INFO  api-commandes démarrée, base = postgres.data.svc.cluster.local:5432"
+          touch /tmp/ready
+          while true; do
+            if out=$(pg_isready -h postgres.data.svc.cluster.local -p 5432 -t 3 2>&1); then
+              echo "INFO  GET /api/orders 200"
+            else
+              echo "ERROR GET /api/orders 500 - connexion base impossible : $out"
+            fi
+            sleep 4
+          done
+        readinessProbe: {exec: {command: [cat, /tmp/ready]}, periodSeconds: 5}   # ne teste pas la base
+        resources: {requests: {cpu: 10m, memory: 32Mi}, limits: {memory: 64Mi}}
+---
+# --- « Durcissement sécurité » déployé par une autre équipe ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-all, namespace: commandes}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-api-to-db, namespace: commandes}
+spec:
+  podSelector: {matchLabels: {app: api-commandes}}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: data}}
+      podSelector: {matchLabels: {app: postgres}}
+    ports: [{protocol: TCP, port: 5432}]

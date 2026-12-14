@@ -36,6 +36,7 @@ Un niveau sain se vérifie avant de passer au suivant. Un `kubectl` qui répond 
 | `Init:CrashLoopBackOff`, `Init:0/1` | 3 | `kubectl logs <pod> -c <init-container> --previous` |
 | Pod Running mais application injoignable, connexion refusée | 4 | `kubectl get endpointslices -l kubernetes.io/service-name=<svc>` |
 | Timeout intermittent, trafic bloqué sans erreur | 4 | DNS + `kubectl get networkpolicies -n <ns>` |
+| Erreurs au hasard (1 sur N), pods Running, aucun restart | 3→4 | **Logs de l'application d'abord** (erreur vers une dépendance ?), puis « qu'est-ce qui a changé ? ». Une NetworkPolicy en egress coupe souvent **tout le DNS** : le pool de connexions et le cache DNS masquent la panne, ce qui la rend intermittente |
 | Rollout bloqué (`ProgressDeadlineExceeded`) | 3 | Diagnostiquer les nouveaux pods ; Kubernetes n'annule rien seul |
 | Pods en `ContainerCreating`, `cni plugin not initialized` | 2/4 | Pod CNI du nœud (`kubectl -n kube-system get ds`) |
 | PVC `Pending`, pod `FailedMount`, `Multi-Attach` | 3 | `kubectl describe pvc` (colonne From des events) |
@@ -108,6 +109,13 @@ Ce que l'utilisateur a déjà dit ne se redemande pas.
 > → si autre chose : colle-moi la section *Events*.
 
 Chaque commande est en **lecture seule**, et on explique en une phrase ce qu'elle prouve. Ne jamais demander « envoie-moi tout ».
+
+**Ordre des étapes : la commande la moins chère et la plus parlante d'abord.**
+1. `kubectl logs <pod> --tail=50`. Ce que l'application dit vaut souvent toutes les autres preuves : `UnknownHostException`, `connection refused`, `timeout` vers une dépendance.
+2. `kubectl get` et `describe`, les events.
+3. Seulement si ça ne suffit pas : les tests qui **créent** quelque chose, comme `kubectl run` d'un pod client ou `kubectl debug` (conteneur éphémère). Annonce que c'est le cas.
+
+Messages courts : l'hypothèse en une phrase, puis les étapes. Pas de cours.
 
 **4. Correctif.** Quand la cause est prouvée, donne la modification exacte : le fichier ou la ressource à changer, avant et après. Puis la commande de vérification et ce qu'on doit voir (`RESTARTS` stable, `READY 1/1`…). Les commandes qui modifient le cluster viennent avec leur effet et leur retour arrière.
 

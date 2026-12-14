@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 *.corrige.yaml
 .DS_Store
+
+# Enregistrement brut de Claude (chemins locaux)
+demo/video/enregistrement-claude.jsonl

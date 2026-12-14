@@ -114,6 +114,11 @@ CONTAINER = {"name", "image", "command", "args", "workingDir", "ports", "envFrom
 PROBE = {"exec", "httpGet", "tcpSocket", "grpc", "initialDelaySeconds", "timeoutSeconds", "periodSeconds",
          "successThreshold", "failureThreshold", "terminationGracePeriodSeconds"}
 SVC_PORT = {"name", "protocol", "appProtocol", "port", "targetPort", "nodePort"}
+def port_num(v):
+    """Un port écrit "8080" (erreur signalée à part) se compare comme 8080."""
+    return int(v) if isinstance(v, str) and v.isdigit() else v
+
+
 CONTAINER_PORT = {"name", "containerPort", "hostPort", "hostIP", "protocol"}
 RESOURCES = {"requests", "limits", "claims"}
 
@@ -581,6 +586,13 @@ class Analyse:
         for p in ports:
             if isinstance(p, Map):
                 self.champs(f, oc, p, CONTAINER_PORT, "ports[]")
+                for k in ("containerPort", "hostPort"):
+                    v = p.get(k)
+                    if isinstance(v, str) or isinstance(v, bool):
+                        self.ajouter(f, ERREUR, ligne(p, k), "TYPE-ENTIER", oc,
+                                     f"`{k}: \"{v}\"` est une chaîne, l'API attend un entier "
+                                     f"(`json: cannot unmarshal string into Go struct field ContainerPort.{k} of type int32`)",
+                                     f"retirer les guillemets : `{k}: {v}`")
         # resources
         res = c.get("resources") or {}
         if isinstance(res, Map):
@@ -642,7 +654,7 @@ class Analyse:
                          f"{noms[0]} sur un init container : refusé (`may not be set for init containers "
                          f"without restartPolicy=Always`)", "retirer la probe ou en faire un sidecar natif")
             return
-        ports_num = {p.get("containerPort") for p in (c.get("ports") or []) if isinstance(p, dict)}
+        ports_num = {port_num(p.get("containerPort")) for p in (c.get("ports") or []) if isinstance(p, dict)}
         ports_nom = {p.get("name") for p in (c.get("ports") or []) if isinstance(p, dict) and p.get("name")}
         for pn in noms:
             p = c.get(pn) or {}
@@ -850,7 +862,7 @@ class Analyse:
                     continue
                 tp = p.get("targetPort", p.get("port"))
                 for (pf, pd, _, _, conts, _) in cibles:
-                    nums = {cp.get("containerPort") for c in conts for cp in (c.get("ports") or [])}
+                    nums = {port_num(cp.get("containerPort")) for c in conts for cp in (c.get("ports") or [])}
                     noms = {cp.get("name") for c in conts for cp in (c.get("ports") or []) if cp.get("name")}
                     po = f"{pd.get('kind')}/{get(pd, 'metadata', 'name')}"
                     if isinstance(tp, str) and tp not in noms:
@@ -998,7 +1010,7 @@ class Analyse:
                 self.ajouter(f, ATTENTION, ligne(get(d, "spec"), "podSelector"), "NETPOL-CIBLE", o,
                              f"podSelector ({fmt_labels(sel)}) ne vise aucun pod du lot : la policy n'aura aucun "
                              f"effet, sans erreur", "")
-            ports_cont = {cp.get("containerPort") for p in visés for c in p[4] for cp in (c.get("ports") or [])}
+            ports_cont = {port_num(cp.get("containerPort")) for p in visés for c in p[4] for cp in (c.get("ports") or [])}
             for r in get(d, "spec", "ingress") or []:
                 for pr in (r.get("ports") or []) if isinstance(r, dict) else []:
                     port = pr.get("port") if isinstance(pr, dict) else None

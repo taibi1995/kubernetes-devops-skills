@@ -1,0 +1,54 @@
+# Acte 1 : ce qu'un collègue s'apprête à mettre en prod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paiement
+  namespace: boutique
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: paiement
+  template:
+    metadata:
+      labels:
+        app: paiements
+    spec:
+      containers:
+      - name: paiement
+        image: registry.example.com/paiement:1.10
+        ports:
+        - containerPort: "8080"
+        env:
+        - name: DEBUG
+          value: false
+        livenessProbe:
+          httpGet: {path: /health/db, port: 8080}
+          initialDelaySeconds: 0
+        resource:
+          limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: paiement
+  namespace: boutique
+spec:
+  selector:
+    app: paiement-api
+  ports:
+  - port: 80
+    targetPort: 8000
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: paiement
+  namespace: boutique
+spec:
+  rules:
+  - host: paiement.boutique.local
+    http:
+      paths:
+      - path: /
+        backend: {serviceName: paiement, servicePort: 80}

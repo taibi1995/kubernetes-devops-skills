@@ -90,6 +90,7 @@ Exemple en CI : `python3 check_manifests.py manifests/ --sans-info` bloque le me
 ├── k8s-incident-debug/      # SKILL.md + references/ (niveaux 1→4, Helm/CRD/RBAC…) + scripts/ + evals/
 ├── k8s-manifest-check/      # SKILL.md + references/ (workloads, réseau, stockage, outils) + scripts/ + evals/
 ├── k8s-cluster-ops/         # SKILL.md + references/ (santé, etcd, sauvegarde, PKI, upgrade) + scripts/ + assets/ + evals/
+├── demo/                  # démo en 3 actes : DEMO.md, preparer.sh, reset.sh, panne réseau réelle
 ├── lab/k8s-pannes.yaml      # applications volontairement cassées pour s'entraîner (cluster kind)
 └── install.sh
 ```
@@ -98,6 +99,10 @@ Chaque skill suit le format [skill-creator](https://github.com/anthropics/skills
 - un `SKILL.md` court, qui contient la méthode et les règles ;
 - des `references/` chargées seulement quand le sujet l'exige ;
 - des `evals/` : prompts réalistes et critères de réussite.
+
+## 🎬 Démo
+
+Une démo en 3 actes, environ 10 min, sur un cluster kind avec une **vraie** panne réseau : voir [`demo/DEMO.md`](demo/DEMO.md).
 
 ## 🧪 S'entraîner sur un cluster local
 
